@@ -1,4 +1,5 @@
 const { test } = require('@playwright/test');
+
 const {
   assertDefined,
   assertGreaterThan
@@ -8,9 +9,12 @@ const ApprovalPage =
   require('../../pages/Approvals/approval.page');
 
 const {
-  LoginPage,
   loadCredentials
 } = require('../../pages/Login/login.page');
+
+const {
+  getAuthenticatedContext
+} = require('../../utils/auth.session');
 
 const testData =
   require('../../testdata.json');
@@ -51,15 +55,19 @@ test.describe('Approval Flow - Smoke', () => {
     console.log('\n========================================');
     console.log('        APPROVAL SMOKE FLOW');
     console.log('========================================');
+
     console.log(
       `PR Number      : ${testData.approvers.number}`
     );
+
     console.log(
       `Approval Action: Approve`
     );
+
     console.log(
       `Total Approvers: ${approvers.length}`
     );
+
     console.log('========================================\n');
 
 
@@ -85,27 +93,36 @@ test.describe('Approval Flow - Smoke', () => {
 
 
       console.log('\n========================================');
+
       console.log(
         `APPROVER ${i + 1} OF ${approvers.length}`
       );
+
       console.log(
         `Name : ${approverName}`
       );
+
       console.log(
         `Email: ${approver.email}`
       );
+
       console.log(
         `First Approver: ${isFirstApprover}`
       );
+
       console.log('========================================');
 
 
+      // =======================================================
+      // PROCESS APPROVAL
+      // =======================================================
+
       await processApproval(
         browser,
-        credentials,
         approver,
         testData,
-        isFirstApprover
+        isFirstApprover,
+        i
       );
 
 
@@ -119,8 +136,7 @@ test.describe('Approval Flow - Smoke', () => {
       // =======================================================
 
       if (
-        i <
-        approvers.length - 1
+        i < approvers.length - 1
       ) {
 
         const nextApprover =
@@ -141,8 +157,16 @@ test.describe('Approval Flow - Smoke', () => {
     }
 
 
+    // =========================================================
+    // FINAL COMPLETION
+    // =========================================================
+
     console.log('\n========================================');
-    console.log('       APPROVAL SMOKE COMPLETED');
+
+    console.log(
+      '       APPROVAL SMOKE COMPLETED'
+    );
+
     console.log('========================================');
 
     console.log(
@@ -154,6 +178,7 @@ test.describe('Approval Flow - Smoke', () => {
     );
 
     console.log('========================================\n');
+
   });
 
 });
@@ -165,59 +190,44 @@ test.describe('Approval Flow - Smoke', () => {
 
 async function processApproval(
   browser,
-  credentials,
   approver,
   testData,
-  isFirstApprover
+  isFirstApprover,
+  approverIndex
 ) {
-
-  const context =
-    await browser.newContext();
-
-  const page =
-    await context.newPage();
 
   const approverName =
     approver.name ||
     approver.email;
 
+  let session;
+
 
   try {
 
     // ===========================================================
-    // LOGIN
+    // STORAGE STATE AUTHENTICATION
     // ===========================================================
 
-    const loginPage =
-      new LoginPage(page);
-
     console.log(
-      `[${approverName}] Opening login page`
+      `[${approverName}] Checking saved authentication session`
     );
 
-    await page.goto(
-      credentials.loginUrl,
-      {
-        waitUntil: 'domcontentloaded'
-      }
-    );
+    session =
+      await getAuthenticatedContext(
+        browser,
+        'approver',
+        {
+          approverIndex
+        }
+      );
 
-    console.log(
-      `[${approverName}] Login page opened`
-    );
+    const page =
+      session.page;
 
 
     console.log(
-      `[${approverName}] Logging in`
-    );
-
-    await loginPage.login(
-      approver.email,
-      approver.password
-    );
-
-    console.log(
-      `[${approverName}] Logged in successfully`
+      `[${approverName}] Authenticated session ready`
     );
 
     console.log(
@@ -263,13 +273,13 @@ async function processApproval(
     // SUCCESS
     // ===========================================================
 
-    console.log(
-      `[${approverName}] Approve completed successfully`
-    );
-
     await page.waitForLoadState(
       'networkidle'
     ).catch(() => {});
+
+    console.log(
+      `[${approverName}] Approve completed successfully`
+    );
 
 
   } catch (error) {
@@ -279,21 +289,27 @@ async function processApproval(
     // ===========================================================
 
     console.error('\n========================================');
+
     console.error(
       `ERROR FOR APPROVER: ${approverName}`
     );
+
     console.error(
       `EMAIL            : ${approver.email}`
     );
+
     console.error(
-      `ACTION            : Approve`
+      `ACTION           : Approve`
     );
+
     console.error(
-      `PR NUMBER         : ${testData.approvers.number}`
+      `PR NUMBER        : ${testData.approvers.number}`
     );
+
     console.error(
-      `CURRENT URL       : ${page.url()}`
+      `CURRENT URL      : ${session?.page?.url() || 'Not available'}`
     );
+
     console.error('========================================');
 
     console.error(error);
@@ -306,14 +322,17 @@ async function processApproval(
     // CLOSE SESSION
     // ===========================================================
 
-    console.log(
-      `[${approverName}] Closing browser context`
-    );
+    if (session?.context) {
 
-    await context.close();
+      console.log(
+        `[${approverName}] Closing browser context`
+      );
 
-    console.log(
-      `[${approverName}] Browser context closed`
-    );
+      await session.context.close();
+
+      console.log(
+        `[${approverName}] Browser context closed`
+      );
+    }
   }
 }
