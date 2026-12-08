@@ -3,7 +3,7 @@ const JsonWriter = require('../../utils/JsonWriter');
 
 class Bids{
     constructor(page){
-        this.page=page;
+       this.page=page();
         this.requisitionLink='[data-testid="nav-requisitions"]';
         this.searchPR='[data-testid="input-search-pr"]';
         this.selectBid='[data-testid="select-bid-type"]';
