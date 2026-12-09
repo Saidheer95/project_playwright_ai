@@ -1,84 +1,84 @@
 
-const base = require('@playwright/test');
+// const base = require('@playwright/test');
 
-const {
-  getAuthenticatedContext
-} = require('../utils/auth-session');
-
-
-// =============================================================
-// CUSTOM AUTHENTICATION FIXTURE
-// =============================================================
-
-const test = base.test.extend({
-
-  // Default role
-  authRole: [
-    'user',
-    { option: true }
-  ],
-
-  // Multiple approvers
-  approverIndex: [
-    0,
-    { option: true }
-  ],
+// const {
+//   getAuthenticatedContext
+// } = require('../utils/auth.session');
 
 
-  // ===========================================================
-  // AUTHENTICATED CONTEXT
-  // ===========================================================
+// // =============================================================
+// // CUSTOM AUTHENTICATION FIXTURE
+// // =============================================================
 
-  authSession: async (
-    {
-      browser,
-      authRole,
-      approverIndex
-    },
-    use
-  ) => {
+// const test = base.test.extend({
 
-    const session = await getAuthenticatedContext(
-      browser,
-      authRole,
-      {
-        approverIndex
-      }
-    );
+//   // Default role
+//   authRole: [
+//     'user',
+//     { option: true }
+//   ],
 
-    try {
-
-      await use(session);
-
-    } finally {
-
-      await session.context.close();
-
-      console.log(
-        `[${authRole}] Browser context closed`
-      );
-    }
-  },
+//   // Multiple approvers
+//   approverIndex: [
+//     0,
+//     { option: true }
+//   ],
 
 
-  // ===========================================================
-  // AUTHENTICATED PAGE
-  // ===========================================================
+//   // ===========================================================
+//   // AUTHENTICATED CONTEXT
+//   // ===========================================================
 
-  authPage: async (
-    {
-      authSession
-    },
-    use
-  ) => {
+//   authSession: async (
+//     {
+//       browser,
+//       authRole,
+//       approverIndex
+//     },
+//     use
+//   ) => {
 
-    await use(authSession.page);
-  }
+//     const session = await getAuthenticatedContext(
+//       browser,
+//       authRole,
+//       {
+//         approverIndex
+//       }
+//     );
 
-});
+//     try {
+
+//       await use(session);
+
+//     } finally {
+
+//       await session.context.close();
+
+//       console.log(
+//         `[${authRole}] Browser context closed`
+//       );
+//     }
+//   },
 
 
-module.exports = {
-  test,
-  expect: base.expect
-};
+//   // ===========================================================
+//   // AUTHENTICATED PAGE
+//   // ===========================================================
+
+//   authPage: async (
+//     {
+//       authSession
+//     },
+//     use
+//   ) => {
+
+//     await use(authSession.page);
+//   }
+
+// });
+
+
+// module.exports = {
+//   test,
+//   expect: base.expect
+// };

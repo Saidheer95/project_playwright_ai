@@ -1,29 +1,123 @@
+// const { test } = require('@playwright/test');
+// const Create_Direct_Bid = require('../../pages/Bids/DirectBid.page');
+// const Add_Line = require('../../pages/Bids/AddBidRFQ.page');
+// const { LoginPage, loadCredentials } = require('../../pages/Login/login.page');
+
+// const testdata = require('../../testdata.json');
+// test.describe('Create Bid Flow', () => {
+//     test.beforeEach(async ({ page }) => {
+//         const loginPage = new LoginPage(page);
+//         const credentials = loadCredentials();
+//         await page.goto(credentials.loginUrl);
+//         await loginPage.login(credentials.buyer.email, credentials.buyer.password);
+//     });
+
+//     test('Direct Bid Creation', async ({ page }) => {
+//         const create_direct_bid_page = new Create_Direct_Bid(page);
+//         await create_direct_bid_page.bidDirectPage(testdata);
+//         const add_bid_line_page = new Add_Line(page);     
+//         await add_bid_line_page.addBidLine(testdata);
+//         console.log("Bid Line added successfully");
+//         // console.log(`Quantity: ${testdata.addLine.quantity}`);
+//         // console.log(`Price: ${testdata.addLine.price}`);
+
+//     });
+
+//     test.afterEach(async({page})=>{
+//         const loginPage = new LoginPage(page);
+//         loginPage.logout();
+//     });
+// })
+
+
 const { test } = require('@playwright/test');
-const Create_Direct_Bid = require('../../pages/Bids/DirectBid.page');
-const Add_Line = require('../../pages/Bids/AddBidRFQ.page');
-const { LoginPage, loadCredentials } = require('../../pages/Login/login.page');
+
+const Create_Direct_Bid =
+    require('../../pages/Bids/DirectBid.page');
+
+const Add_Line =
+    require('../../pages/Bids/AddBidRFQ.page');
+
+const {
+    getAuthenticatedContext
+} = require('../../utils/auth.session');
+
 const testdata = require('../../testdata.json');
+
+
+test.describe.configure({ mode: 'parallel' });
+
 test.describe('Create Bid Flow', () => {
-    test.beforeEach(async ({ page }) => {
-        const loginPage = new LoginPage(page);
-        const credentials = loadCredentials();
-        await page.goto(credentials.loginUrl);
-        await loginPage.login(credentials.buyer.email, credentials.buyer.password);
+
+    test('Direct Bid Creation', async ({ browser }) => {
+
+        console.log('========================================');
+        console.log('        BID CREATION STARTED');
+        console.log('========================================');
+
+        // =============================================
+        // BUYER STORAGE STATE SESSION
+        // =============================================
+
+        const session = await getAuthenticatedContext(
+            browser,
+            'buyer'
+        );
+
+        const page = session.page;
+
+        try {
+
+            console.log('Buyer session ready.');
+
+            // =============================================
+            // PAGE OBJECTS
+            // =============================================
+
+            const create_direct_bid_page =
+                new Create_Direct_Bid(page);
+
+            const add_bid_line_page =
+                new Add_Line(page);
+
+
+            // =============================================
+            // CREATE DIRECT BID
+            // =============================================
+
+            await create_direct_bid_page
+                .bidDirectPage(testdata);
+
+            console.log('Direct Bid created successfully.');
+
+
+            // =============================================
+            // ADD BID LINE
+            // =============================================
+
+            await add_bid_line_page
+                .addBidLine(testdata);
+
+            console.log('Bid Line added successfully.');
+
+
+            console.log('========================================');
+            console.log('        BID CREATION COMPLETED');
+            console.log('========================================');
+
+        } finally {
+
+            // =============================================
+            // CLOSE CONTEXT WITHOUT LOGOUT
+            // =============================================
+
+            await session.context.close();
+
+            console.log(
+                'Buyer browser context closed.'
+            );
+        }
+
     });
 
-    test('Direct Bid Creation', async ({ page }) => {
-        const create_direct_bid_page = new Create_Direct_Bid(page);
-        await create_direct_bid_page.bidDirectPage(testdata);
-        const add_bid_line_page = new Add_Line(page);     
-        await add_bid_line_page.addBidLine(testdata);
-        console.log("Bid Line added successfully");
-        // console.log(`Quantity: ${testdata.addLine.quantity}`);
-        // console.log(`Price: ${testdata.addLine.price}`);
-
-    });
-
-    test.afterEach(async({page})=>{
-        const loginPage = new LoginPage(page);
-        loginPage.logout();
-    });
-})
+});
