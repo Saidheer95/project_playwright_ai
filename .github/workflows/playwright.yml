@@ -3,7 +3,7 @@ on:
   
   schedule:
     # Runs at 09:00 UTC every Saturday (6th day of the week)
-    - cron: '0 16 * * 4'
+    - cron: '30 5 * * 5'
   # Allows manual testing from the GitHub Actions tab
   workflow_dispatch:
 
