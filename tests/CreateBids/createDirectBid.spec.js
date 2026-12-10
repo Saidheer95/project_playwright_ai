@@ -31,17 +31,9 @@
 
 
 const { test } = require('@playwright/test');
-
-const Create_Direct_Bid =
-    require('../../pages/Bids/DirectBid.page');
-
-const Add_Line =
-    require('../../pages/Bids/AddBidRFQ.page');
-
-const {
-    getAuthenticatedContext
-} = require('../../utils/auth.session');
-
+const Create_Direct_Bid = require('../../pages/Bids/DirectBid.page');
+const Add_Line = require('../../pages/Bids/AddBidRFQ.page');
+const {getAuthenticatedContext } = require('../../utils/auth.session');
 const testdata = require('../../testdata.json');
 
 
