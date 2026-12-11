@@ -5,7 +5,7 @@ name: Playwright Tests
 on:
   schedule:
     # Every Friday at 2:00 PM IST
-    - cron: '50 6 * * 5'
+    - cron: '55 6 * * 5'
 
   workflow_dispatch:
 
@@ -17,7 +17,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: dev
+          ref: Dev
 
       - uses: actions/setup-node@v4
         with:
